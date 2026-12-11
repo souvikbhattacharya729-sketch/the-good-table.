@@ -38,7 +38,7 @@ export default function Register() {
             <UserPlus size={22} />
           </div>
           <h1>Create Account</h1>
-          <p className="muted">Join La Table to book your dining experience</p>
+          <p className="muted">Join the good table. to book your dining experience</p>
         </div>
 
         {error && <div className="alert alert-error">{error}</div>}

@@ -10,7 +10,14 @@ import AdminDashboard from './pages/AdminDashboard';
 
 function HomePage() {
   const { user, loading } = useAuth();
-  if (loading) return null;
+  if (loading) {
+    return (
+      <div className="center-state">
+        <div className="spinner" />
+        <p>Loading...</p>
+      </div>
+    );
+  }
   if (user?.role === 'admin') return <Navigate to="/admin" replace />;
   return <CustomerDashboard />;
 }

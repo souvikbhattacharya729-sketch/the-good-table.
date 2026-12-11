@@ -91,7 +91,7 @@ export default function Login() {
         </div>
 
         <p className="auth-footer">
-          New to La Table? <Link to="/register">Create an account</Link>
+          New to the good table.? <Link to="/register">Create an account</Link>
         </p>
       </div>
     </div>
