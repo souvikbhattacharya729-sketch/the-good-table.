@@ -1,12 +1,33 @@
 const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
+const { connectDB } = require('./config/db');
+const seedDatabase = require('./config/seed');
 const authRoutes = require('./routes/authRoutes');
 const tableRoutes = require('./routes/tableRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
 const { notFound, errorHandler } = require('./middlewares/errorMiddleware');
 
 const app = express();
+
+let initPromise = null;
+const ensureInitialized = async (_req, _res, next) => {
+  try {
+    if (!initPromise) {
+      initPromise = (async () => {
+        await connectDB();
+        if (!process.env.SKIP_SEED) {
+          await seedDatabase();
+        }
+      })();
+    }
+    await initPromise;
+    next();
+  } catch (err) {
+    initPromise = null;
+    next(err);
+  }
+};
 
 // Application-level global middlewares
 if (process.env.NODE_ENV !== 'test') {
@@ -21,9 +42,18 @@ app.use(
   })
 );
 app.use(express.json());
+app.use(ensureInitialized);
 
-// Health check
-app.get('/api/health', (req, res) => {
+// Root & Health check
+app.get('/', (_req, res) => {
+  res.status(200).json({
+    success: true,
+    name: 'the good table. API',
+    health: '/api/health',
+  });
+});
+
+app.get('/api/health', (_req, res) => {
   res.status(200).json({
     success: true,
     storage: 'json',

@@ -9,6 +9,7 @@ const path = require('node:path');
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'restaurant-api-test-'));
 process.env.DATA_DIR = tempDir;
+process.env.SKIP_SEED = '1';
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test_jwt_secret_key';
 
 const app = require('../src/app');

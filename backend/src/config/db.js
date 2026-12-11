@@ -1,9 +1,16 @@
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
+const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-const getDataDir = () => process.env.DATA_DIR || path.join(__dirname, '..', 'data');
+const BUNDLED_DATA_DIR = path.join(__dirname, '..', 'data');
+
+const getDataDir = () => {
+  if (process.env.DATA_DIR) return process.env.DATA_DIR;
+  if (process.env.VERCEL) return path.join(os.tmpdir(), 'the-good-table-data');
+  return BUNDLED_DATA_DIR;
+};
 
 // Serializes writes per collection file to prevent concurrent write corruption
 const writeQueues = new Map();
@@ -17,7 +24,12 @@ const ensureCollectionFile = async (collection) => {
   }
   const filePath = getFilePath(collection);
   if (!fs.existsSync(filePath)) {
-    await fsp.writeFile(filePath, '[]\n', 'utf8');
+    const bundledPath = path.join(BUNDLED_DATA_DIR, `${collection}.json`);
+    if (process.env.VERCEL && fs.existsSync(bundledPath)) {
+      await fsp.copyFile(bundledPath, filePath);
+    } else {
+      await fsp.writeFile(filePath, '[]\n', 'utf8');
+    }
   }
   return filePath;
 };
