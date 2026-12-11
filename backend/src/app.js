@@ -56,7 +56,7 @@ app.get('/', (_req, res) => {
 app.get('/api/health', (_req, res) => {
   res.status(200).json({
     success: true,
-    storage: 'json',
+    storage: process.env.BLOB_READ_WRITE_TOKEN ? 'vercel-blob-json' : 'local-json',
     message: 'Restaurant Reservation API is running',
     timestamp: new Date().toISOString(),
   });
