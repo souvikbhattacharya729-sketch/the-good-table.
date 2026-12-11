@@ -1,0 +1,29 @@
+[
+  {
+    "_id": "b12edce0d936e8f8e0723098",
+    "name": "Restaurant Admin",
+    "email": "admin@restaurant.com",
+    "password": "$2a$10$zEiE4TfBseCY4kwdHXcWROJWJklOXJn3AXAbO/EaT6wGg3tPq7RWG",
+    "role": "admin",
+    "createdAt": "2026-12-11T06:18:59.284Z",
+    "updatedAt": "2026-12-11T06:18:59.284Z"
+  },
+  {
+    "_id": "d0b759f37deb1bb90bc881fb",
+    "name": "Demo Customer",
+    "email": "customer@restaurant.com",
+    "password": "$2a$10$zEiE4TfBseCY4kwdHXcWROZQBhU5DnNmND8yx1JPkt2nGteGFWCl6",
+    "role": "customer",
+    "createdAt": "2026-12-11T06:18:59.284Z",
+    "updatedAt": "2026-12-11T06:18:59.284Z"
+  },
+  {
+    "_id": "b3233ca497fd8725a7e7f586",
+    "name": "souvik",
+    "email": "souvik@gmail.com",
+    "password": "$2a$10$tymc01FqJj0EGLky8EMnle1Mqc2axl.WCDN26IUK/t5FycPiIAdHm",
+    "role": "customer",
+    "createdAt": "2026-12-11T06:21:51.817Z",
+    "updatedAt": "2026-12-11T06:21:51.817Z"
+  }
+]

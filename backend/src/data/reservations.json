@@ -1,0 +1,14 @@
+[
+  {
+    "_id": "bb88079b3f1389b630b4ece6",
+    "userId": "b3233ca497fd8725a7e7f586",
+    "tableId": "affe8d60acbdce4711147f2e",
+    "date": "2026-12-11",
+    "timeSlot": "18:00 - 19:30",
+    "guests": 2,
+    "specialRequests": "",
+    "status": "Confirmed",
+    "createdAt": "2026-12-11T06:21:57.161Z",
+    "updatedAt": "2026-12-11T06:22:57.224Z"
+  }
+]

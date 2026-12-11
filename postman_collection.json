@@ -1,0 +1,157 @@
+{
+  "info": {
+    "name": "Restaurant Table Reservation System (BTIN331)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5005/api" },
+    { "key": "customerToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "tableId", "value": "" },
+    { "key": "reservationId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Auth - Register Customer",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"customer\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/register"
+      }
+    },
+    {
+      "name": "Auth - Login Admin",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@restaurant.com\",\n  \"password\": \"Admin@123\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "Auth - Login Customer",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"customer@restaurant.com\",\n  \"password\": \"Customer@123\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "Tables - Get All",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tables"
+      }
+    },
+    {
+      "name": "Tables - Create (Admin)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tableNumber\": \"T-07\",\n  \"capacity\": 4,\n  \"location\": \"Patio\",\n  \"status\": \"Available\"\n}"
+        },
+        "url": "{{baseUrl}}/tables"
+      }
+    },
+    {
+      "name": "Tables - Update (Admin)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"capacity\": 6,\n  \"status\": \"Available\"\n}"
+        },
+        "url": "{{baseUrl}}/tables/{{tableId}}"
+      }
+    },
+    {
+      "name": "Tables - Delete (Admin)",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/tables/{{tableId}}"
+      }
+    },
+    {
+      "name": "Reservations - Create (Customer)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tableId\": \"{{tableId}}\",\n  \"date\": \"2026-12-20\",\n  \"timeSlot\": \"19:30 - 21:00\",\n  \"guests\": 2,\n  \"specialRequests\": \"Anniversary dinner\"\n}"
+        },
+        "url": "{{baseUrl}}/reservations"
+      }
+    },
+    {
+      "name": "Reservations - My Bookings (Customer)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+        "url": "{{baseUrl}}/reservations/my"
+      }
+    },
+    {
+      "name": "Reservations - All Bookings (Admin)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/reservations"
+      }
+    },
+    {
+      "name": "Reservations - Update Status (Admin/Customer Cancel)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Confirmed\"\n}"
+        },
+        "url": "{{baseUrl}}/reservations/{{reservationId}}/status"
+      }
+    },
+    {
+      "name": "Reservations - Delete (Admin)",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/reservations/{{reservationId}}"
+      }
+    }
+  ]
+}

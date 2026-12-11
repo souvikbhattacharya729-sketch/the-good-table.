@@ -1,0 +1,56 @@
+[
+  {
+    "_id": "affe8d60acbdce4711147f2e",
+    "tableNumber": "T-01",
+    "capacity": 2,
+    "location": "Window",
+    "status": "Available",
+    "createdAt": "2026-12-11T06:18:59.287Z",
+    "updatedAt": "2026-12-11T06:18:59.287Z"
+  },
+  {
+    "_id": "736b96e340623d34980ebfd6",
+    "tableNumber": "T-02",
+    "capacity": 2,
+    "location": "Patio",
+    "status": "Available",
+    "createdAt": "2026-12-11T06:18:59.287Z",
+    "updatedAt": "2026-12-11T06:18:59.287Z"
+  },
+  {
+    "_id": "f1517c4b472a18a78f5ac870",
+    "tableNumber": "T-03",
+    "capacity": 4,
+    "location": "Main Hall",
+    "status": "Available",
+    "createdAt": "2026-12-11T06:18:59.287Z",
+    "updatedAt": "2026-12-11T06:18:59.287Z"
+  },
+  {
+    "_id": "81775bfd24697ecb2bc043d7",
+    "tableNumber": "T-04",
+    "capacity": 4,
+    "location": "Window",
+    "status": "Available",
+    "createdAt": "2026-12-11T06:18:59.287Z",
+    "updatedAt": "2026-12-11T06:18:59.287Z"
+  },
+  {
+    "_id": "1d45a1c20d0afc45f0d96262",
+    "tableNumber": "T-05",
+    "capacity": 6,
+    "location": "Main Hall",
+    "status": "Available",
+    "createdAt": "2026-12-11T06:18:59.287Z",
+    "updatedAt": "2026-12-11T06:18:59.287Z"
+  },
+  {
+    "_id": "aa41543b2da6f125bbc29b55",
+    "tableNumber": "T-06",
+    "capacity": 8,
+    "location": "Private Dining",
+    "status": "Available",
+    "createdAt": "2026-12-11T06:18:59.287Z",
+    "updatedAt": "2026-12-11T06:18:59.287Z"
+  }
+]
