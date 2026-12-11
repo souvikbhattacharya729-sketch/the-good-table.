@@ -1,9 +1,14 @@
 import { Users, MapPin, CheckCircle2, Wrench, Clock, ArrowRight } from 'lucide-react';
 
-export default function TableCard({ table, onReserve, selected }) {
+export default function TableCard({ table, selectedDate, selectedTimeSlot, onReserve, selected }) {
   const isMaintenance = table.status === 'Maintenance';
   const isBookedForSlot = Boolean(table.isSlotBooked);
   const canBook = !isMaintenance && !isBookedForSlot;
+  const activeTimeText = table.bookedTimeSlot || selectedTimeSlot;
+
+  const bookedOnSelectedDate = (table.bookedSlots || []).filter(
+    (slot) => !selectedDate || slot.date === selectedDate
+  );
 
   return (
     <div
@@ -31,7 +36,7 @@ export default function TableCard({ table, onReserve, selected }) {
           </span>
         ) : isBookedForSlot ? (
           <span className="status-badge status-booked">
-            <Clock size={12} /> Reserved
+            <Clock size={12} /> Booked ({activeTimeText})
           </span>
         ) : (
           <span className="status-badge status-available">
@@ -39,6 +44,21 @@ export default function TableCard({ table, onReserve, selected }) {
           </span>
         )}
       </div>
+
+      {bookedOnSelectedDate.length > 0 && !isMaintenance && (
+        <div className="table-booked-slots">
+          <span className="booked-slots-label">
+            Booked {selectedDate ? `on ${selectedDate}` : 'slots'}:
+          </span>
+          <div className="booked-slots-list">
+            {bookedOnSelectedDate.map((slot) => (
+              <span key={slot.reservationId} className="booked-slot-pill">
+                <Clock size={11} /> {slot.timeSlot}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
 
       {onReserve && (
         <button
@@ -51,7 +71,7 @@ export default function TableCard({ table, onReserve, selected }) {
             {isMaintenance
               ? 'Unavailable (Maintenance)'
               : isBookedForSlot
-              ? 'Booked for This Slot'
+              ? `Booked (${activeTimeText})`
               : 'Reserve Table'}
           </span>
           {canBook && <ArrowRight size={15} />}

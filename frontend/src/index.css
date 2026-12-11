@@ -921,6 +921,68 @@ textarea:focus {
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-wrap: wrap;
+}
+
+.table-booked-slots {
+  background: var(--warning-bg);
+  border: 1px solid #f0dcc2;
+  border-radius: 8px;
+  padding: 9px 11px;
+}
+
+.booked-slots-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--warning);
+  margin-bottom: 6px;
+}
+
+.booked-slots-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.booked-slot-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid #ecd4b4;
+  color: var(--text);
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.admin-table-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.admin-slot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.admin-slot-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  background: var(--surface-alt);
+  padding: 4px 8px;
+  border-radius: 6px;
+  flex-wrap: wrap;
 }
 
 .action-cell select {

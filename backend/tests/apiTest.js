@@ -137,6 +137,13 @@ async function runTests() {
     assert.equal(myBookings.status, 200);
     assert.equal(myBookings.data.count, 1);
 
+    // Check GET /api/tables exposes bookedSlots for active reservation
+    const tablesDuringBooking = await req(`/tables?date=${futureDate}&timeSlot=18:00%20-%2019:30`);
+    assert.equal(tablesDuringBooking.status, 200);
+    assert.equal(tablesDuringBooking.data.data[0].isSlotBooked, true);
+    assert.equal(tablesDuringBooking.data.data[0].bookedSlots.length, 1);
+    assert.equal(tablesDuringBooking.data.data[0].bookedSlots[0].timeSlot, '18:00 - 19:30');
+
     // TC-05: PATCH /api/reservations/:id/status with Admin token -> 200 OK
     const confirmRes = await req(`/reservations/${reservationId}/status`, {
       method: 'PATCH',
@@ -146,6 +153,17 @@ async function runTests() {
     assert.equal(confirmRes.status, 200);
     assert.equal(confirmRes.data.data.status, 'Confirmed');
     console.log('PASS TC-05: Admin updates booking status to Confirmed (200 OK)');
+
+    // Admin marks reservation Completed -> table becomes available again
+    const completeRes = await req(`/reservations/${reservationId}/status`, {
+      method: 'PATCH',
+      token: adminToken,
+      body: { status: 'Completed' },
+    });
+    assert.equal(completeRes.status, 200);
+    const tablesAfterComplete = await req(`/tables?date=${futureDate}&timeSlot=18:00%20-%2019:30`);
+    assert.equal(tablesAfterComplete.data.data[0].isSlotBooked, false);
+    assert.equal(tablesAfterComplete.data.data[0].bookedSlots.length, 0);
 
     // Admin lists all reservations -> 200
     const allRes = await req('/reservations', { token: adminToken });

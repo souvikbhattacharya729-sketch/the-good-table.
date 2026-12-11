@@ -3,27 +3,51 @@ const Reservation = require('../models/Reservation');
 
 /**
  * GET /api/tables
- * Supports optional ?date=YYYY-MM-DD&timeSlot=... to include slot availability flag.
+ * Supports optional ?date=YYYY-MM-DD&timeSlot=... to include slot availability flag
+ * and all active (Pending/Confirmed) booked time slots per table.
  */
 const getTables = async (req, res, next) => {
   try {
     const { date, timeSlot } = req.query;
-    const tables = await Table.findAll();
+    const [tables, activeBookings] = await Promise.all([
+      Table.findAll(),
+      Reservation.findAll({ statuses: ['Pending', 'Confirmed'] }),
+    ]);
 
-    let bookedTableIds = new Set();
-    if (date && timeSlot) {
-      const activeBookings = await Reservation.findAll({
-        date,
-        timeSlot,
-        statuses: ['Pending', 'Confirmed'],
+    const slotsByTable = new Map();
+    for (const booking of activeBookings) {
+      const list = slotsByTable.get(booking.tableId) || [];
+      list.push({
+        reservationId: booking._id,
+        date: booking.date,
+        timeSlot: booking.timeSlot,
+        status: booking.status,
       });
-      bookedTableIds = new Set(activeBookings.map((b) => b.tableId));
+      slotsByTable.set(booking.tableId, list);
     }
 
-    const data = tables.map((table) => ({
-      ...table,
-      ...(date && timeSlot ? { isSlotBooked: bookedTableIds.has(table._id) } : {}),
-    }));
+    const data = tables.map((table) => {
+      const bookedSlots = (slotsByTable.get(table._id) || []).sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        return a.timeSlot.localeCompare(b.timeSlot);
+      });
+
+      const activeSlotMatch =
+        date && timeSlot
+          ? bookedSlots.find((s) => s.date === date && s.timeSlot === timeSlot)
+          : null;
+
+      return {
+        ...table,
+        bookedSlots,
+        ...(date && timeSlot
+          ? {
+              isSlotBooked: Boolean(activeSlotMatch),
+              bookedTimeSlot: activeSlotMatch ? activeSlotMatch.timeSlot : null,
+            }
+          : {}),
+      };
+    });
 
     res.status(200).json({
       success: true,

@@ -271,7 +271,13 @@ export default function CustomerDashboard() {
         ) : (
           <div className="card-grid">
             {filteredTables.map((table) => (
-              <TableCard key={table._id} table={table} onReserve={handleReserveClick} />
+              <TableCard
+                key={table._id}
+                table={table}
+                selectedDate={date}
+                selectedTimeSlot={timeSlot}
+                onReserve={handleReserveClick}
+              />
             ))}
           </div>
         )}

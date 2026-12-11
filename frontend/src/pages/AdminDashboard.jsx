@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Plus, Trash2, Wrench, CheckCircle2, Edit3, RefreshCw } from 'lucide-react';
+import { Plus, Trash2, Wrench, CheckCircle2, Edit3, RefreshCw, Clock, Check } from 'lucide-react';
 import axiosInstance from '../api/axiosInstance';
 
 const STATUS_OPTIONS = ['Pending', 'Confirmed', 'Rejected', 'Cancelled', 'Completed'];
@@ -111,7 +111,11 @@ export default function AdminDashboard() {
     setError('');
     try {
       await axiosInstance.patch(`/reservations/${reservationId}/status`, { status });
-      setSuccess(`Reservation updated to ${status}.`);
+      setSuccess(
+        status === 'Completed'
+          ? 'Reservation marked Completed — table slot is now available again.'
+          : `Reservation updated to ${status}.`
+      );
       fetchData();
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to update reservation status.');
@@ -134,7 +138,10 @@ export default function AdminDashboard() {
       <div className="page-header">
         <div>
           <h1>Admin Management Panel</h1>
-          <p className="muted">Manage restaurant tables and approve or update customer reservations.</p>
+          <p className="muted">
+            Manage restaurant tables, view booked time slots, and mark bookings completed to release
+            tables.
+          </p>
         </div>
         <button type="button" className="btn btn-outline btn-sm" onClick={fetchData}>
           <RefreshCw size={15} /> Refresh
@@ -206,58 +213,92 @@ export default function AdminDashboard() {
                   <th>Table</th>
                   <th>Capacity</th>
                   <th>Location</th>
-                  <th>Status</th>
+                  <th>Status & Booked Slots</th>
                   <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {tables.map((table) => (
-                  <tr key={table._id}>
-                    <td><strong>{table.tableNumber}</strong></td>
-                    <td>{table.capacity} seats</td>
-                    <td>{table.location || 'Main Hall'}</td>
-                    <td>
-                      <span
-                        className={`status-badge ${
-                          table.status === 'Available' ? 'status-available' : 'status-maintenance'
-                        }`}
-                      >
-                        {table.status}
-                      </span>
-                    </td>
-                    <td className="action-cell">
-                      <button
-                        type="button"
-                        className="btn btn-outline btn-xs"
-                        onClick={() => handleEditTable(table)}
-                      >
-                        <Edit3 size={13} /> Edit
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-outline btn-xs"
-                        onClick={() => handleToggleTableStatus(table)}
-                      >
-                        {table.status === 'Available' ? (
-                          <>
-                            <Wrench size={13} /> Maintenance
-                          </>
-                        ) : (
-                          <>
-                            <CheckCircle2 size={13} /> Activate
-                          </>
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-danger btn-xs"
-                        onClick={() => handleDeleteTable(table)}
-                      >
-                        <Trash2 size={13} /> Delete
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {tables.map((table) => {
+                  const activeSlots = table.bookedSlots || [];
+                  const isMaintenance = table.status === 'Maintenance';
+                  const hasBookings = activeSlots.length > 0;
+
+                  return (
+                    <tr key={table._id}>
+                      <td>
+                        <strong>{table.tableNumber}</strong>
+                      </td>
+                      <td>{table.capacity} seats</td>
+                      <td>{table.location || 'Main Hall'}</td>
+                      <td>
+                        <div className="admin-table-status">
+                          {isMaintenance ? (
+                            <span className="status-badge status-maintenance">Maintenance</span>
+                          ) : hasBookings ? (
+                            <span className="status-badge status-booked">
+                              <Clock size={12} /> Booked ({activeSlots.length})
+                            </span>
+                          ) : (
+                            <span className="status-badge status-available">Available</span>
+                          )}
+
+                          {!isMaintenance && hasBookings && (
+                            <div className="admin-slot-list">
+                              {activeSlots.map((slot) => (
+                                <div key={slot.reservationId} className="admin-slot-item">
+                                  <span>
+                                    {slot.date} · <strong>{slot.timeSlot}</strong> ({slot.status})
+                                  </span>
+                                  <button
+                                    type="button"
+                                    className="btn btn-outline btn-xs"
+                                    title="Mark booking completed so table becomes available"
+                                    onClick={() =>
+                                      handleStatusChange(slot.reservationId, 'Completed')
+                                    }
+                                  >
+                                    <Check size={12} /> Complete
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                      <td className="action-cell">
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-xs"
+                          onClick={() => handleEditTable(table)}
+                        >
+                          <Edit3 size={13} /> Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-xs"
+                          onClick={() => handleToggleTableStatus(table)}
+                        >
+                          {table.status === 'Available' ? (
+                            <>
+                              <Wrench size={13} /> Maintenance
+                            </>
+                          ) : (
+                            <>
+                              <CheckCircle2 size={13} /> Activate
+                            </>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-danger btn-xs"
+                          onClick={() => handleDeleteTable(table)}
+                        >
+                          <Trash2 size={13} /> Delete
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -324,6 +365,15 @@ export default function AdminDashboard() {
                           </option>
                         ))}
                       </select>
+                      {['Pending', 'Confirmed'].includes(r.status) && (
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-xs"
+                          onClick={() => handleStatusChange(r._id, 'Completed')}
+                        >
+                          <Check size={12} /> Complete
+                        </button>
+                      )}
                       <button
                         type="button"
                         className="btn btn-danger btn-xs"
